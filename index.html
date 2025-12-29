@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linux 操作系统考试练习</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+        .option-btn { transition: all 0.2s; }
+        .option-btn:active { transform: scale(0.98); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 pb-20">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-10 bg-blue-600 text-white shadow-md p-4">
+        <div class="max-w-md mx-auto flex justify-between items-center">
+            <h1 class="text-xl font-bold flex items-center gap-2">
+                Linux 练习模式
+            </h1>
+            <div id="progress-text" class="bg-blue-700 px-3 py-1 rounded-full text-sm">
+                1 / 90
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-md mx-auto p-4 space-y-4">
+        
+        <!-- 跳转功能 -->
+        <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex gap-2 items-center">
+            <span class="text-sm text-slate-500 flex-shrink-0">跳转至:</span>
+            <input type="number" id="jump-input" min="1" max="90" placeholder="1-90" 
+                   class="w-full px-3 py-1 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button onclick="jumpToQuestion()" class="bg-blue-600 text-white px-4 py-1 rounded-lg text-sm font-medium">跳转</button>
+        </div>
+
+        <!-- 题目卡片 -->
+        <div id="question-card" class="bg-white rounded-2xl shadow-lg p-6 border border-slate-100 min-h-[300px]">
+            <div class="flex items-start gap-3 mb-4">
+                <span id="question-id" class="bg-blue-100 text-blue-700 font-bold px-2 py-1 rounded text-sm mt-1">
+                    Q1
+                </span>
+                <h2 id="question-text" class="text-lg font-medium leading-relaxed">
+                    加载中...
+                </h2>
+            </div>
+
+            <div id="options-container" class="space-y-3">
+                <!-- 选项将由 JS 生成 -->
+            </div>
+
+            <!-- 反馈区域 -->
+            <div id="feedback-area" class="mt-6 p-4 rounded-xl bg-blue-50 border border-blue-100 hidden">
+                <div id="feedback-status" class="flex items-center gap-2 font-bold text-blue-800 mb-1">
+                    正确答案：A
+                </div>
+                <p id="feedback-detail" class="text-sm text-blue-600"></p>
+            </div>
+        </div>
+
+        <!-- 导航按钮 -->
+        <div class="grid grid-cols-2 gap-4">
+            <button id="prev-btn" onclick="prevQuestion()" class="flex items-center justify-center gap-2 py-4 bg-white rounded-xl border border-slate-200 shadow-sm disabled:opacity-50 active:scale-95 transition-all">
+                上一题
+            </button>
+            <button id="next-btn" onclick="nextQuestion()" class="flex items-center justify-center gap-2 py-4 bg-blue-600 text-white rounded-xl shadow-md active:scale-95 transition-all disabled:opacity-50">
+                下一题
+            </button>
+        </div>
+        
+        <!-- 进度条 -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <div class="flex justify-between text-xs text-slate-500 mb-2 font-medium uppercase tracking-wider">
+                <span>复习进度</span>
+                <span id="progress-percent">0%</span>
+            </div>
+            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div id="progress-bar" class="h-full bg-blue-500 transition-all duration-300 ease-out" style="width: 0%"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="mt-8 text-center text-slate-400 text-xs pb-10">
+        <p>Linux 操作系统考试复习 · 练习模式</p>
+    </footer>
+
+    <script>
+        const questionsData = [
+            { id: 1, q: "由开发者提供软件全部源代码，任何用户都有权使用、拷贝、扩散、修改该软件，同时，也有义务将自己修改过的程序代码公开，这种软件称为", options: ["自由软件", "商业软件", "盗版软件", "共享软件"], ans: "A" },
+            { id: 2, q: "more命令的功能是", options: ["显示文本文件的后若干行", "显示文本文件全部内容", "显示当前所有用户", "全屏显示文件内容，每次显示一屏"], ans: "D" },
+            { id: 3, q: "Linux中， tail命令的功能是", options: ["压缩或解压缩文件", "分屏显示文本文件内容", "显示文本文件的末尾若干行", "显示文本文件的前若干行"], ans: "C" },
+            { id: 4, q: "Linux中，能够删除文件和目录的命令是", options: ["cp", "rm", "rmdir", "mv"], ans: "B" },
+            { id: 5, q: "Linux中， pwd命令的作用是", options: ["修改用户密码", "切换工作目录", "新建空文件", "显示当前工作目录的绝对路径"], ans: "D" },
+            { id: 6, q: "Linux中，可以修改用户对某个文件存取权限的命令是", options: ["chown", "umask", "chgrp", "chmod"], ans: "D" },
+            { id: 7, q: "在vi编辑器中，能将光标移到第10行的命令是", options: [":10", ":G10", ":g10", ":goto 10"], ans: "A" },
+            { id: 8, q: "Linux中，要在文件内按照一定模式查找符合条件的字符串，可以使用", options: ["ls", "mkdir", "pwd", "grep"], ans: "D" },
+            { id: 9, q: "在Linux的shell中，可以用于表示将错误输出重定向的符号是", options: ["||", "|", "2>", "<"], ans: "C" },
+            { id: 10, q: "已知shell中变量a=world，执行b=${a:-hello}后， a和b的值分别为", options: ["hello 、hello", "world 、world", "hello 、world", "world 、hello"], ans: "B" },
+            { id: 11, q: "Linux中， useradd命令的功能是", options: ["添加用户", "添加用户组", "显示当前所有用户", "删除用户"], ans: "A" },
+            { id: 12, q: "用于在Linux下为磁盘进行分区的命令是", options: ["du", "df", "fdisk", "mount"], ans: "C" },
+            { id: 13, q: "目录树中， /home目录用于存放", options: ["用户主目录", "启动文件", "二进制程序", "临时文件"], ans: "A" },
+            { id: 14, q: "Linux系统中，使用netstat命令可以", options: ["显示或修改路由表", "显示当前可用的所有接口", "统计TCP/IP网络协议和连接信息", "测试本机系统是否能够到达一台远程主机"], ans: "C" },
+            { id: 15, q: "以下做法可能造成病毒入侵的是", options: ["安装正版软件", "打开未知用户发来的邮件", "下载安装操作系统补丁软件包", "启用杀毒软件"], ans: "B" },
+            { id: 16, q: "在bash中，超级用户的主提示符是", options: ["#", "$", "&", "%"], ans: "A" },
+            { id: 17, q: "Linux中， head命令的功能是", options: ["压缩或解压缩文件", "分屏显示文本文件内容", "显示文本文件的末尾若干行", "显示文本文件的前方若干行"], ans: "D" },
+            { id: 18, q: "能够全屏显示文件内容，每次显示一屏的命令是", options: ["cat", "more", "ls", "tail"], ans: "B" },
+            { id: 19, q: "Linux中， find命令的功能是", options: ["在指定目录下查找相应的文件", "显示文本文件的所有内容", "逐行比较两个文本文件，列出不同之处", "对两个文件进行比较"], ans: "A" },
+            { id: 20, q: "Linux中，能够创建空目录的命令是", options: ["ls", "pwd", "mkdir", "rmdir"], ans: "C" },
+            { id: 21, q: "假设使用mkdir命令创建新目录时，路径中有些父目录不存在，如果需要自动创建，选项是", options: ["-m", "-d", "-f", "-p"], ans: "D" },
+            { id: 22, q: "Linux 中， chown 命令的功能是", options: ["修改文件名称", "查看当前工作路径", "修改文件存取权限", "修改文件目录的所有者和所属的组"], ans: "D" },
+            { id: 23, q: "在 vi 编辑器的命令模式下，能将光标移到第 100 行的命令是", options: ["G100", "100G", "100", "100g"], ans: "B" },
+            { id: 24, q: "查看当前目录下文件名以数字开头，且至少包含两个字符的所有文件的命令是", options: ["ls [0-9]*", "grep '[0-9]?*' *.*", "find . -name '[0-9]?*'", "find . -lname '[0-9]?.*'"], ans: "C" },
+            { id: 25, q: "在 Linux 的 shell 中，用于表示输出重定向的符号是", options: ["||", "|", "<", ">"], ans: "D" },
+            { id: 26, q: "Linux 系统环境变量 HOME 表示", options: ["用户主目录的全路径名", "当前使用的 shell", "用户注册名", "当前工作目录的路径"], ans: "A" },
+            { id: 27, q: "Linux 中， userdel 命令的功能是", options: ["删除用户", "删除用户组", "显示当前所有用户", "删除空目录"], ans: "A" },
+            { id: 28, q: "用于在 Linux 下为磁盘进行建立文件系统的命令是", options: ["du", "mkfs", "df", "fdisk"], ans: "B" },
+            { id: 29, q: "在 Linux 中，用于对磁盘文件系统进行检查的命令是", options: ["dd", "mount", "fsck", "unset"], ans: "C" },
+            { id: 30, q: "Linux 系统中，使用 ifconfig 命令可以", options: ["显示或修改路由表", "显示当前可用的所有网络接口", "统计 TCP/IP 网络协议和连接信息", "测试本机系统是否能够到达一台远程主机"], ans: "B" },
+            { id: 31, q: "Linux 中， sort 命令的功能是", options: ["对两个文件逐字节进行比较", "对文本文件的各行进行排序", "在指定目录下查找相应的文件", "比较文本文件并找出文件之间的不同"], ans: "B" },
+            { id: 32, q: "在 bash 中，普通用户的主提示符是", options: ["#", "&", "%", "$"], ans: "D" },
+            { id: 33, q: "cat 命令可以实现的功能是", options: ["显示文本文件全部内容", "分屏显示文本文件内容", "显示文本文件的前若干行", "显示文本文件的后若干行"], ans: "A" },
+            { id: 34, q: "Linux 中， ps 命令的功能是", options: ["修改进程的优先级", "显示文件系统磁盘空间使用情况", "显示当前系统中运行的进程信息", "显示当前系统中耗费资源最多的进程"], ans: "C" },
+            { id: 35, q: "Linux 中，能够复制文件或目录到其他位置的命令是", options: ["rm", "mv", "cp", "rmdir"], ans: "C" },
+            { id: 36, q: "Linux 中，改变工作目录的命令是", options: ["rm", "cd", "pwd", "rmdir"], ans: "B" },
+            { id: 37, q: "Linux 中， chmod 命令的功能是", options: ["修改文件名称", "查看当前工作路径", "修改用户账户配置", "修改文件存取权限"], ans: "D" },
+            { id: 38, q: "在 Linux shell 中，表示管道的符号是", options: ["|", "||", "<<", "//"], ans: "A" },
+            { id: 39, q: "在 vi 编辑器里，命令 “dd” 可以用来", options: ["删除光标所在的整行", "重复实现最近一次的命令", "合并当前光标所在的行和下一行", "删除光标所在的字符"], ans: "A" },
+            { id: 40, q: "Linux 中，用于取消命令别名的命令是", options: ["set", "unalias", "alias", "unset"], ans: "B" },
+            { id: 41, q: "Linux 中， groupadd 命令的功能是", options: ["设置密码", "添加用户", "显示当前所有用户", "添加新的用户组"], ans: "D" },
+            { id: 42, q: "可以用于列出所有环境变量的命令是", options: ["set", "unset", "export", "let"], ans: "C" },
+            { id: 43, q: "在 Linux 中，用于安装文件系统的命令是", options: ["du", "mount", "umount", "set"], ans: "B" },
+            { id: 44, q: "目录树中，存放系统启动相关文件的目录是", options: ["/bin", "/home", "/boot", "/proc"], ans: "C" },
+            { id: 45, q: "Linux 系统中，使用 route 命令可以", options: ["显示或修改路由表", "显示当前可用的所有接口", "统计 TCP/IP 网络协议和连接信息", "用来测试本机系统是否能够到达一台远程主机"], ans: "A" },
+            { id: 46, q: "能够屏幕上只显示文件最后10行内容的命令是", options: ["tail my.txt", "head my.txt", "cat my.txt", "vi my.txt"], ans: "A" },
+            { id: 47, q: "下列Linux shell提示内容表示以超级用户登录的是", options: ["[user@centos8 ~]$ ", "[admin@ centos8 ~]$ ", "[root@ centos8 ~]# ", "[stu@centos8 ~]$ "], ans: "C" },
+            { id: 48, q: "Linux中， diff命令的功能是", options: ["在指定目录下查找相应的文件", "将文件内容进行排序", "显示文本文件的所有内容", "比较文本文件，找出文件之间的不同"], ans: "D" },
+            { id: 49, q: "Linux中，能够删除空目录的命令是", options: ["ls", "pwd", "rmdir", "mkdir"], ans: "C" },
+            { id: 50, q: "Linux中，能够移动文件或目录到其他位置的命令是", options: ["rm", "mv", "cp", "rmdir"], ans: "B" },
+            { id: 51, q: "用vi打开文本，想将所有“old”字符串替换为“new”，在Ex转义模式下输入", options: [":old new", ":r/old/new", ":s/old/new", ":s/old/new/g"], ans: "D" },
+            { id: 52, q: "Linux中，用于定义别名的命令是", options: ["set", "unalias", "alias", "unset"], ans: "C" },
+            { id: 53, q: "bash中， let命令用于", options: ["字符串操作", "整数算数运算", "设置环境变量", "设置数组变量"], ans: "B" },
+            { id: 54, q: "下列选项中能够匹配上正则表达式b[^acedf]+g的是", options: ["bog", "bag", "bfag", "becg"], ans: "A" },
+            { id: 55, q: "属于Linux默认的文件系统之一的是", options: ["ntfs", "ext4", "fat", "isofs"], ans: "B" },
+            { id: 56, q: "在Linux中，用于卸载文件系统的命令是", options: ["mount", "umount", "unset", "uname"], ans: "B" },
+            { id: 57, q: "Linux系统中， du命令可以用于统计和显示", options: ["文件系统的磁盘空间使用信息", "当前系统中耗费资源最多的进程", "指定的目录或文件的磁盘使用情况", "当前内存和交换空间的使用情况"], ans: "C" },
+            { id: 58, q: "Linux系统中，可以用于显示当前可用的所有接口的命令是", options: ["ping", "netstat", "ifconfig", "route"], ans: "C" },
+            { id: 59, q: "目录树中， /boot目录用于存放", options: ["启动文件", "临时文件", "用户主目录", "二进制程序"], ans: "A" },
+            { id: 60, q: "以下做法能够预防病毒入侵的是", options: ["安装盗版软件", "关闭杀毒软件", "随意打开未知邮件", "下载安装系统补丁软件包"], ans: "D" },
+            { id: 61, q: "通过shell执行一条命令，必须输入的部分是", options: ["命令名", "参数", "操作符", "终端ID号"], ans: "A" },
+            { id: 62, q: "屏幕上只显示文件开头10行内容的命令是", options: ["tail b.txt", "head b.txt", "cat b.txt", "vi b.txt"], ans: "B" },
+            { id: 63, q: "Linux中，可以实现对文件重命名的命令是", options: ["rm", "who", "sort", "mv"], ans: "D" },
+            { id: 64, q: "Linux系统中， ls命令的功能是", options: ["复制文件或目录", "列出指定目录的内容", "删除文件或目录", "移动文件或目录"], ans: "B" },
+            { id: 65, q: "Linux中，想获得关于pwd命令的详细帮助，可以输入命令", options: ["men pwd", "pwd /help", "man pwd", "pwd /man"], ans: "C" },
+            { id: 66, q: "在vi编辑器里，不保存修改并强制退出vi的命令是", options: [":w", ":x", ":wq", ":q!"], ans: "D" },
+            { id: 67, q: "shell预先定义了具有特殊含义的变量，其中$?表示", options: ["当前进程号", "命令行参数个数", "上一条命令执行返回值", "命令行所有实参"], ans: "C" },
+            { id: 68, q: "在vi编辑器中可以实现保存退出的命令是", options: [":wq", ":w", ":q!", ":quit"], ans: "A" },
+            { id: 69, q: "查找并输出a.txt中包含“wod” 、“wood”等行，“o”数目为0个或以上。命令是", options: ["grep 'wo+d' a.txt", "grep 'wo*d' a.txt", "grep 'woo?d' a.txt", "grep 'wod|wood' a.txt"], ans: "B" },
+            { id: 70, q: "Linux的shell中，表示根目录或者路径分隔的符号是", options: ["#", "$", "/", "%"], ans: "C" },
+            { id: 71, q: "Linux系统中， df命令的功能是统计和显示", options: ["文件系统磁盘使用信息", "耗费资源最多的进程", "当前内存和交换空间情况", "指定文件已使用磁盘总量"], ans: "A" },
+            { id: 72, q: "目录树中，存放用户主目录的目录是", options: ["/home", "/boot", "/bin", "/etc"], ans: "A" },
+            { id: 73, q: "在Linux中， iostat命令可以用于", options: ["为磁盘分区", "安装文件系统", "检查磁盘文件系统", "检测磁盘I/O性能"], ans: "D" },
+            { id: 74, q: "Linux系统中，可以用于统计TCP/IP网络协议和连接信息的命令是", options: ["ping", "netstat", "ifconfig", "route"], ans: "B" },
+            { id: 75, q: "Linux系统中，用来测试本机系统是否能够到达一台远程主机的命令是", options: ["ping", "netstat", "ifconfig", "route"], ans: "A" },
+            { id: 76, q: "Linux 系统中，修改用户密码的命令是", options: ["pwd", "passwd", "cd", "ls"], ans: "B" },
+            { id: 77, q: "开发者提供源代码，用户有权拷贝、扩散、修改且必须公开代码，这种软件称", options: ["自由软件", "商业软件", "盗版软件", "共享软件"], ans: "A" },
+            { id: 78, q: "Linux 目录树中，普通用户的主目录默认情况下位于", options: ["/bin", "/etc", "/root", "/home"], ans: "D" },
+            { id: 79, q: "Linux 中， less 命令的基本功能是", options: ["删除文件若干行", "分屏显示文本内容", "一次性显示所有内容", "显示最后若干行内容"], ans: "B" },
+            { id: 80, q: "Linux  系统中，  ln 命令的功能是", options: ["建立链接文件", "显示当前工作目录", "生成一个空文件", "统计行数字数字符数"], ans: "A" },
+            { id: 81, q: "在 vi 编辑器命令方式下，  o 命令用于", options: ["在当前行上面新开一行", "在当前行下面新开一行", "光标移到下一字符", "插入到光标后"], ans: "B" },
+            { id: 82, q: "已知文件 file1.txt 的权限为 -rw-rw--r--  ，以下说法正确的是", options: ["任何用户都可以读取", "任何用户都可以修改", "只有文件主可以读取", "只有文件主可以修改"], ans: "A" },
+            { id: 83, q: "vi 编辑器中用于保存文件的命令是", options: [":e", ":q", ":w", ":r"], ans: "C" },
+            { id: 84, q: "Linux 系统环境变量 PWD 表示", options: ["用户主目录路径名", "当前使用的 shell", "用户注册名", "当前工作目录路径"], ans: "D" },
+            { id: 85, q: "查找 b.txt 中包含 “fet” 、 “feet” 等，“e” 数目为 1 个或以上。命令是", options: ["grep 'fe+t'b.txt", "grep 'fee?t'b.txt", "grep 'fet|feet'b.txt", "grep 'fe*t'b.txt"], ans: "A" },
+            { id: 86, q: "Linux 中，可以用于备份文件的命令是", options: ["cp", "ls", "tar", "rmdir"], ans: "C" },
+            { id: 87, q: "Linux 系统中，使用 gzip 命令压缩后的文件，默认后缀名为", options: ["Z", "gz", "rar", "bz2"], ans: "B" },
+            { id: 88, q: "Linux 系统中，使用 ifconfig 命令可以", options: ["显示修改路由表", "显示所有网络接口", "统计网络协议信息", "测试远程主机连通性"], ans: "B" },
+            { id: 89, q: "在 Linux 中可以用于检测磁盘 I/O 性能的工具是", options: ["fsck", "fdisk", "mount", "iostat"], ans: "D" },
+            { id: 90, q: "Linux 系统中，可以用于显示或修改路由表的命令是", options: ["ping", "route", "netstat", "ifconfig"], ans: "B" }
+        ];
+
+        let currentIndex = 0;
+        let showAnswer = false;
+
+        const qIdEl = document.getElementById('question-id');
+        const qTextEl = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const feedbackStatus = document.getElementById('feedback-status');
+        const feedbackDetail = document.getElementById('feedback-detail');
+        const progressText = document.getElementById('progress-text');
+        const progressPercent = document.getElementById('progress-percent');
+        const progressBar = document.getElementById('progress-bar');
+        const jumpInput = document.getElementById('jump-input');
+
+        function renderQuestion() {
+            const currentQ = questionsData[currentIndex];
+            showAnswer = false;
+            
+            // 更新标题和进度
+            qIdEl.innerText = `Q${currentQ.id}`;
+            qTextEl.innerText = currentQ.q;
+            progressText.innerText = `${currentIndex + 1} / ${questionsData.length}`;
+            
+            const percent = Math.round(((currentIndex + 1) / questionsData.length) * 100);
+            progressPercent.innerText = `${percent}%`;
+            progressBar.style.width = `${percent}%`;
+
+            // 清空并生成选项
+            optionsContainer.innerHTML = '';
+            currentQ.options.forEach((opt, idx) => {
+                const letter = String.fromCharCode(65 + idx);
+                const button = document.createElement('button');
+                button.className = "w-full text-left p-4 rounded-xl border border-slate-100 bg-slate-50 hover:border-blue-200 transition-all flex items-center gap-3 option-btn";
+                button.innerHTML = `
+                    <span class="flex-shrink-0 w-8 h-8 rounded-full bg-white shadow-sm flex items-center justify-center font-bold border border-slate-100">${letter}</span>
+                    <span class="flex-grow">${opt}</span>
+                `;
+                button.onclick = () => handleSelect(letter, button);
+                optionsContainer.appendChild(button);
+            });
+
+            // 隐藏反馈
+            feedbackArea.classList.add('hidden');
+            
+            // 按钮禁用状态
+            document.getElementById('prev-btn').disabled = (currentIndex === 0);
+            document.getElementById('next-btn').disabled = (currentIndex === questionsData.length - 1);
+        }
+
+        function handleSelect(selectedLetter, btnElement) {
+            if (showAnswer) return; // 已显示答案则不处理
+            
+            const currentQ = questionsData[currentIndex];
+            showAnswer = true;
+            
+            const isCorrect = (selectedLetter === currentQ.ans);
+            
+            // 样式反馈
+            if (isCorrect) {
+                btnElement.classList.replace('bg-slate-50', 'bg-green-50');
+                btnElement.classList.replace('border-slate-100', 'border-green-200');
+                btnElement.classList.add('ring-1', 'ring-green-200');
+            } else {
+                btnElement.classList.replace('bg-slate-50', 'bg-red-50');
+                btnElement.classList.replace('border-slate-100', 'border-red-200');
+                // 高亮正确的那一个
+                const btns = optionsContainer.querySelectorAll('button');
+                btns.forEach(b => {
+                    if (b.innerText.startsWith(currentQ.ans)) {
+                        b.classList.replace('bg-slate-50', 'bg-green-50');
+                        b.classList.replace('border-slate-100', 'border-green-200');
+                    }
+                });
+            }
+
+            // 显示反馈区域
+            feedbackStatus.innerHTML = isCorrect 
+                ? `<span class="text-green-600">正确！答案是 ${currentQ.ans}</span>` 
+                : `<span class="text-red-600">错误。正确答案是 ${currentQ.ans}</span>`;
+            
+            feedbackDetail.innerText = currentQ.options[currentQ.ans.charCodeAt(0) - 65];
+            feedbackArea.classList.remove('hidden');
+        }
+
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < questionsData.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            }
+        }
+
+        function jumpToQuestion() {
+            const val = parseInt(jumpInput.value);
+            if (val >= 1 && val <= 90) {
+                currentIndex = val - 1;
+                renderQuestion();
+                jumpInput.value = '';
+            }
+        }
+
+        // 初始化
+        window.onload = renderQuestion;
+        
+        // 支持回车跳转
+        jumpInput.onkeydown = (e) => {
+            if (e.key === 'Enter') jumpToQuestion();
+        };
+    </script>
+</body>
+</html>
